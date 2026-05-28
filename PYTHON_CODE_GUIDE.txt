@@ -1,0 +1,417 @@
+================================================================================
+PYTHON CODE QUICK REFERENCE GUIDE
+================================================================================
+
+TCS iON Time Series Analysis - Modular Assignment 8
+
+This file provides a quick reference for the Python code used in the analysis.
+
+================================================================================
+HOW TO RUN THE CODE
+================================================================================
+
+1. INSTALLATION:
+   First, install the required libraries:
+   
+   pip install pandas numpy matplotlib
+
+2. RUN THE COMPLETE ANALYSIS:
+   
+   Option A - Run the main script:
+   python time_series_analysis.py
+   
+   Option B - Run the detailed guide:
+   python detailed_time_series_guide.py
+
+3. EXPECTED OUTPUT:
+   • Console output with statistics and analysis
+   • sales_analysis.png (visualization)
+   • sales_analysis.csv (data export)
+
+================================================================================
+KEY PYTHON CONCEPTS USED
+================================================================================
+
+1. PANDAS (Data Manipulation)
+   
+   # Create DataFrame
+   df = pd.DataFrame(data_dict)
+   
+   # Convert to datetime
+   df['Date'] = pd.to_datetime(df['Date'])
+   
+   # Calculate rolling/moving average
+   df['3-Day MA'] = df['Sales'].rolling(window=3).mean()
+   
+   # Statistical functions
+   mean = df['Sales'].mean()
+   median = df['Sales'].median()
+   std = df['Sales'].std()
+   
+   # Data filtering
+   first_half = df['Sales'][:5]  # First 5 rows
+   
+2. NUMPY (Numerical Operations)
+   
+   # Create arrays
+   array = np.array([1, 2, 3, 4, 5])
+   
+   # Calculate statistics
+   avg = np.mean(array)
+   std = np.std(array)
+   
+   # Get min/max with index
+   min_val = np.min(array)
+   max_idx = np.argmax(array)
+
+3. MATPLOTLIB (Visualization)
+   
+   # Create subplots
+   fig, axes = plt.subplots(2, 2, figsize=(14, 10))
+   
+   # Plot data
+   axes[0, 0].plot(x, y, marker='o', linewidth=2)
+   axes[0, 0].set_title('Title')
+   axes[0, 0].set_xlabel('X Label')
+   axes[0, 0].set_ylabel('Y Label')
+   
+   # Save figure
+   plt.savefig('output.png', dpi=300)
+
+================================================================================
+STEP-BY-STEP CODE BREAKDOWN
+================================================================================
+
+STEP 1: IMPORT LIBRARIES
+─────────────────────────────────────────────────────────────────────────────
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+from datetime import datetime
+
+Purpose: Import tools we need for data manipulation, calculations, and visualization
+
+STEP 2: CREATE THE DATASET
+─────────────────────────────────────────────────────────────────────────────
+data = {
+    'Date': ['2025-01-01', '2025-01-02', ...],
+    'Sales (Units)': [120, 135, 128, ...]
+}
+df = pd.DataFrame(data)
+df['Date'] = pd.to_datetime(df['Date'])
+
+Purpose: Load the 11-day sales data into a structured DataFrame
+
+STEP 3: VALIDATE DATA
+─────────────────────────────────────────────────────────────────────────────
+missing = df.isnull().sum().sum()  # Check for missing values
+dates_continuous = (date_diff == 1).all()  # Check date continuity
+
+Purpose: Ensure data quality before analysis
+
+STEP 4: CALCULATE STATISTICS
+─────────────────────────────────────────────────────────────────────────────
+mean = df['Sales (Units)'].mean()          # 143.18
+median = df['Sales (Units)'].median()      # 142.00
+std_dev = df['Sales (Units)'].std()        # 12.63
+min_val = df['Sales (Units)'].min()        # 120
+max_val = df['Sales (Units)'].max()        # 160
+
+Purpose: Describe the data distribution
+
+STEP 5: CALCULATE 3-DAY MOVING AVERAGE
+─────────────────────────────────────────────────────────────────────────────
+df['3-Day MA'] = df['Sales (Units)'].rolling(window=3, center=False).mean()
+
+What it does:
+- window=3: Use 3 consecutive days
+- center=False: Align to the right (use current and previous days)
+- .mean(): Calculate average of the window
+
+Formula:
+MA(t) = (Y(t) + Y(t-1) + Y(t-2)) / 3
+
+Example:
+Jan 3: (128 + 135 + 120) / 3 = 127.67
+
+STEP 6: CALCULATE 5-DAY MOVING AVERAGE
+─────────────────────────────────────────────────────────────────────────────
+df['5-Day MA'] = df['Sales (Units)'].rolling(window=5, center=False).mean()
+
+What it does:
+- window=5: Use 5 consecutive days
+- Provides stronger smoothing than 3-day MA
+
+Formula:
+MA(t) = (Y(t) + Y(t-1) + Y(t-2) + Y(t-3) + Y(t-4)) / 5
+
+Example:
+Jan 5: (138 + 140 + 128 + 135 + 120) / 5 = 132.20
+
+STEP 7: TREND ANALYSIS
+─────────────────────────────────────────────────────────────────────────────
+first_half_avg = df['Sales (Units)'][:5].mean()   # 132.20
+second_half_avg = df['Sales (Units)'][5:].mean()  # 152.33
+change = second_half_avg - first_half_avg         # +20.13
+percent_change = (change / first_half_avg) * 100  # +15.2%
+
+Purpose: Identify upward or downward trends
+
+STEP 8: CREATE VISUALIZATIONS
+─────────────────────────────────────────────────────────────────────────────
+fig, axes = plt.subplots(2, 2, figsize=(14, 10))
+
+# Plot 1: Daily Sales
+axes[0, 0].plot(df['Date'], df['Sales (Units)'], marker='o', linewidth=2)
+
+# Plot 2: Sales + 3-Day MA
+axes[0, 1].plot(df['Date'], df['Sales (Units)'], label='Daily Sales')
+axes[0, 1].plot(df['Date'], df['3-Day MA'], label='3-Day MA')
+
+# Plot 3: Sales + 5-Day MA
+axes[1, 0].plot(df['Date'], df['Sales (Units)'], label='Daily Sales')
+axes[1, 0].plot(df['Date'], df['5-Day MA'], label='5-Day MA')
+
+# Plot 4: All combined
+axes[1, 1].plot(df['Date'], df['Sales (Units)'], label='Daily Sales')
+axes[1, 1].plot(df['Date'], df['3-Day MA'], label='3-Day MA')
+axes[1, 1].plot(df['Date'], df['5-Day MA'], label='5-Day MA')
+
+plt.savefig('sales_analysis.png', dpi=300)
+
+Purpose: Create publication-quality visualizations
+
+STEP 9: EXPORT DATA
+─────────────────────────────────────────────────────────────────────────────
+df.to_csv('sales_analysis.csv', index=False)
+
+Purpose: Save analysis results for further use
+
+================================================================================
+COMMON OPERATIONS AND EXAMPLES
+================================================================================
+
+1. ACCESSING DATA
+   
+   # Get a single column
+   sales = df['Sales (Units)']
+   
+   # Get multiple columns
+   subset = df[['Date', 'Sales (Units)']]
+   
+   # Get first N rows
+   first_rows = df.head(3)
+   
+   # Get specific row
+   first_row = df.iloc[0]
+   
+   # Get rows by condition
+   high_sales = df[df['Sales (Units)'] > 150]
+
+2. MATHEMATICAL OPERATIONS
+   
+   # Sum
+   total = df['Sales (Units)'].sum()
+   
+   # Average
+   avg = df['Sales (Units)'].mean()
+   
+   # Difference between consecutive values
+   diff = df['Sales (Units)'].diff()
+   
+   # Absolute difference
+   abs_diff = diff.abs()
+   
+   # Percentage change
+   pct_change = df['Sales (Units)'].pct_change() * 100
+
+3. FINDING EXTREMES
+   
+   # Minimum value
+   min_val = df['Sales (Units)'].min()
+   
+   # Maximum value
+   max_val = df['Sales (Units)'].max()
+   
+   # Index of minimum
+   min_idx = df['Sales (Units)'].idxmin()
+   
+   # Index of maximum
+   max_idx = df['Sales (Units)'].idxmax()
+   
+   # Date of minimum
+   min_date = df.loc[min_idx, 'Date']
+
+4. HANDLING NaN (MISSING) VALUES
+   
+   # Check for NaN
+   has_nan = df.isnull().any()
+   
+   # Count NaN values
+   nan_count = df.isnull().sum()
+   
+   # Fill NaN with value
+   df_filled = df.fillna(0)
+   
+   # Drop rows with NaN
+   df_clean = df.dropna()
+
+5. SORTING AND FILTERING
+   
+   # Sort by column
+   sorted_df = df.sort_values('Sales (Units)', ascending=False)
+   
+   # Filter data
+   high_sales = df[df['Sales (Units)'] > 140]
+   
+   # Multiple conditions
+   filtered = df[(df['Sales (Units)'] > 130) & (df['Sales (Units)'] < 150)]
+
+6. DATETIME OPERATIONS
+   
+   # Extract year, month, day
+   year = df['Date'].dt.year
+   month = df['Date'].dt.month
+   day = df['Date'].dt.day
+   
+   # Format date for display
+   formatted = df['Date'].dt.strftime('%Y-%m-%d')
+   
+   # Calculate differences
+   date_diff = df['Date'].diff()
+   days_diff = date_diff.dt.days
+
+================================================================================
+MOVING AVERAGE WINDOW SIZES - DECISION GUIDE
+================================================================================
+
+3-DAY MOVING AVERAGE:
+  • Window size: 3 days
+  • Use when: Want to follow trends closely, need responsive indicators
+  • Advantage: More responsive to recent changes
+  • Disadvantage: More volatile than longer windows
+  • Data loss: First 2 days (need 3 observations)
+
+5-DAY MOVING AVERAGE:
+  • Window size: 5 days
+  • Use when: Want clearer trend, minimize noise
+  • Advantage: Smoother curve, eliminates short-term noise
+  • Disadvantage: Lags behind actual trend changes
+  • Data loss: First 4 days (need 5 observations)
+
+7-DAY MOVING AVERAGE (weekly):
+  • Window size: 7 days
+  • Use when: Analyzing weekly patterns
+  • Advantage: Eliminates daily and weekly variations
+  • Disadvantage: More data needed, slower to respond
+
+RECOMMENDATION:
+For this dataset (11 days):
+- 3-day MA: Good for identifying daily trend changes
+- 5-day MA: Better for seeing overall trend direction
+- Combine both: Compare and validate findings
+
+================================================================================
+ERROR HANDLING AND DEBUGGING
+================================================================================
+
+Common Issues and Solutions:
+
+1. ERROR: "No module named 'pandas'"
+   SOLUTION: pip install pandas
+
+2. ERROR: "KeyError: 'Sales (Units)'"
+   SOLUTION: Check column name spelling (case-sensitive)
+   
+3. ISSUE: NaN values in moving average
+   REASON: Not enough prior data (expected for first N-1 values)
+   SOLUTION: This is normal, not an error
+
+4. ISSUE: Empty DataFrame after filtering
+   REASON: Filter condition too restrictive
+   SOLUTION: Check filter conditions, use different criteria
+
+5. ISSUE: Plot not showing
+   REASON: Missing plt.show() or plt.savefig()
+   SOLUTION: Add plt.show() at the end or use savefig()
+
+6. ISSUE: Wrong moving average values
+   REASON: Incorrect window size or order
+   SOLUTION: Check window parameter and calculation order
+
+Debugging tips:
+- Use print() to check intermediate values
+- Use df.head() to see first few rows
+- Use df.info() to check data types
+- Use df.describe() to see statistics
+- Use len(df) to check number of rows
+
+================================================================================
+PERFORMANCE TIPS
+================================================================================
+
+1. Use pandas instead of loops (much faster)
+   # FAST:
+   df['3-Day MA'] = df['Sales'].rolling(3).mean()
+   
+   # SLOW:
+   for i in range(len(df)):
+       df.loc[i, '3-Day MA'] = df['Sales'].iloc[i-2:i+1].mean()
+
+2. Vectorized operations are faster
+   # FAST:
+   result = df['Sales'] * 2
+   
+   # SLOW:
+   result = [x * 2 for x in df['Sales']]
+
+3. Use built-in functions
+   # FAST:
+   mean = df['Sales'].mean()
+   
+   # SLOW:
+   mean = sum(df['Sales']) / len(df['Sales'])
+
+================================================================================
+FURTHER LEARNING
+================================================================================
+
+Concepts to explore next:
+1. Exponential moving average (EMA)
+2. ARIMA models for forecasting
+3. Seasonal decomposition
+4. Autocorrelation analysis
+5. LOESS smoothing
+6. Kalman filtering
+
+Libraries to explore:
+1. statsmodels (time series modeling)
+2. scikit-learn (machine learning)
+3. seaborn (advanced visualization)
+4. plotly (interactive visualization)
+5. scipy (scientific computing)
+
+================================================================================
+CODE FILE DESCRIPTIONS
+================================================================================
+
+FILE: time_series_analysis.py
+DESCRIPTION: Production-ready script with functions
+BEST FOR: Running complete analysis, importing as module
+FEATURES:
+  • Well-organized with functions
+  • Reusable code structure
+  • Suitable for larger projects
+USAGE: python time_series_analysis.py
+
+FILE: detailed_time_series_guide.py
+DESCRIPTION: Educational script with detailed explanations
+BEST FOR: Learning and understanding
+FEATURES:
+  • Extensive comments
+  • Step-by-step execution
+  • Theory and practice together
+USAGE: python detailed_time_series_guide.py
+(or use in Jupyter notebook for interactive learning)
+
+================================================================================
